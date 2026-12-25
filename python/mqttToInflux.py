@@ -34,7 +34,7 @@ sensors = {
 }
 
 
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties=None):
     """ The callback for when the client receives a CONNACK response from the server."""
     print('Connected with result code ' + str(rc))
     client.subscribe(MQTT_TOPIC)
@@ -106,7 +106,10 @@ def save_vindriktnig(data, name, save_func):
 def main():
     init_influx()
 
-    mqtt_client = mqtt.Client(MQTT_CLIENT_ID)
+    if hasattr(mqtt, 'CallbackAPIVersion'):
+        mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, MQTT_CLIENT_ID)
+    else:
+        mqtt_client = mqtt.Client(MQTT_CLIENT_ID)
     mqtt_client.username_pw_set(MQTT_USER, MQTT_PASSWORD)
     mqtt_client.on_connect = on_connect
     mqtt_client.on_message = on_message
